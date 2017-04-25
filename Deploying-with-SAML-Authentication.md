@@ -29,7 +29,7 @@ docker run --rm -it -v your-app-conf:/app/conf centos \
        vi /app/conf/app.properties
 ```
 
-Make sure the `insecure.fake.security` and `insecure.dev.mode` properties are not set, and that the `public.url` is set to a correct, externally accessible address for your server, and is using `https` (e.g. `public.url=httpd://your-app.stanford.edu`).
+Make sure the `insecure.fake.security` and `insecure.dev.mode` properties are not set, and that the `public.url` is set to a correct, externally accessible address for your server, and is using `https` (e.g. `public.url=https://your-app.stanford.edu`).
 
 Add or adjust the SAML related properties:
 
