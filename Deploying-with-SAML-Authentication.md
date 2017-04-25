@@ -8,19 +8,25 @@ docker volume create --name your-app-logs
 Create your SAML keystore. This is a public/private key pair your application uses for signed/encrypted interactions with the identity provider. You can default through with `Unknown` for all the answers.
 
 ```
-docker run --rm -it -v your-app-conf:/app/conf openjdk keytool -genkeypair -keystore /app/conf/saml-keystore.jks -storepass <your password> -keypass <your other password> -keyalg RSA -keysize 2048 -validity 3650
+docker run --rm -it -v your-app-conf:/app/conf openjdk \
+       keytool -genkeypair -keystore /app/conf/saml-keystore.jks \
+       -storepass <your password> \
+       -keypass <your other password> \
+       -keyalg RSA -keysize 2048 -validity 3650
 ```
 
 Download metadata from the IDP (identity provider - the server you will redirect to for authentication).
 
 ```
-docker run --rm -it -v your-app-conf:/app/conf centos curl -o /app/conf/saml-idp-metadata.xml https://idp.stanford.edu/metadata.xml
+docker run --rm -it -v your-app-conf:/app/conf centos \
+       curl -o /app/conf/saml-idp-metadata.xml https://idp.stanford.edu/metadata.xml
 ```
 
 Create/edit your application's configuration file (app.properties) to make sure it has SAML enabled.
 
 ```
-docker run --rm -it -v your-app-conf:/app/conf centos vi /app/conf/app.properties
+docker run --rm -it -v your-app-conf:/app/conf centos \
+       vi /app/conf/app.properties
 ```
 
 Make sure the `insecure.fake.security` and `insecure.dev.mode` properties are not set, and that the `public.url` is set to a correct, externally accessible address for your server, and is using `https` (e.g. `public.url=httpd://your-app.stanford.edu`).
