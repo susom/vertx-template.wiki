@@ -1,64 +1,65 @@
 # Setting up SAML authentication for the vertx-template
 
-Create your conf and logs docker volumes
+Create your conf and logs docker volumes if you haven't already.
 
 ```
 docker volume create --name your-app-conf
 docker volume create --name your-app-logs
 ```
 
-Go to the docker config directory for your container
+Create your SAML keystore. This is a public/private key pair your application uses for signed/encrypted interactions with the identity provider. You can default through with `Unknown` for all the answers.
 
 ```
-sudo bash
-cd /var/lib/docker/volumes/your-app-conf/_data
+docker run --rm -it -v your-app-conf:/app/conf openjdk keytool -genkeypair -keystore /app/conf/saml-keystore.jks -storepass <your password> -keypass <your other password> -keyalg RSA -keysize 2048 -validity 3650
 ```
 
-Create your app.properties
+Download metadata from the IDP (identity provider - the server you will redirect to for authentication).
 
 ```
-vi app.properties
-  # add whatever properties your app needs
-  # also add the following SAML properties:
+docker run --rm -it -v your-app-conf:/app/conf centos curl -o /app/conf/saml-idp-metadata.xml https://idp.stanford.edu/metadata.xml
+```
+
+Create/edit your application's configuration file (app.properties) to make sure it has SAML enabled.
+
+```
+docker run --rm -it -v your-app-conf:/app/conf centos vi /app/conf/app.properties
+```
+
+Make sure the `insecure.fake.security` and `insecure.dev.mode` properties are not set, and that the `public.url` is set to a correct, externally accessible address for your server, and is using `https` (e.g. `public.url=httpd://your-app.stanford.edu`).
+
+Add or adjust the SAML related properties:
+
+```
 security.authenticator=saml
 saml.keystore.path=conf/saml-keystore.jks
-saml.keystore.password=<your password>
-saml.key.password=<your other password>
-saml.idp.metadata=/app/conf/saml-idp-metadata.xml.uit
+saml.keystore.password=<your password from -storepass above>
+saml.key.password=<your password from -keypass above>
+saml.idp.metadata=/app/conf/saml-idp-metadata.xml
 saml.sp.id=https://your-app.stanford.edu/
 saml.sp.metadata=conf/saml-sp-metadata.xml
 ```
 
-Download metadata for the UIT and IRT IDPs
+Start your container.
 
 ```
-curl https://idp.stanford.edu/metadata.xml > saml-idp-metadata.xml.uit
+# Just an example, adjust as necessary
+docker run -p 8000:8080/tcp \
+       -v your-app-conf:/app/conf \
+       -v your-app-logs:/app/logs \
+       --link your-app-postgres:postgres \
+       -d --name your-app vertx-template
 ```
 
-Start your docker container and use it to generate the public/private key pair for your application (SP).
+Hit the login page to initialize SAML (force it to create the `saml-sp-metadata.xml` file). Adjust the port and context based on your configuration.
 
 ```
-docker exec -it your-app keytool -genkeypair -keystore conf/saml-keystore.jks -storepass <your password> -keypass <your other password> -keyalg RSA -keysize 2048 -validity 3650
+curl http://localhost:8000/secure-app/login
 ```
 
-Restart your container
+Get the metadata for your application.
 
 ```
-docker restart your-app
-```
-
-Open a private browser window and hit the authenticated end point for your app
-
-```
-https://your-app.stanford.edu/your-stuff/
-```
-
-You should see an error page from idp.stanford.edu about an "Unsupported Request"
-
-There should now be an SP metadata file in your conf directory
-
-```
-cat saml-sp-metadata.xml
+docker exec -it your-app cat conf/saml-sp-metadata.xml
 ```
 
 Copy the contents of that file and put it into the UIT self-service tool:
@@ -67,5 +68,5 @@ Copy the contents of that file and put it into the UIT self-service tool:
 https://spdb.stanford.edu/spconfigs/new
 ```
 
-Go get a cup of coffee - it can take a few minutes for this to take effect. Then try doing the authentication again in a new private browser window.
+Go get a cup of coffee. It can take a while for this to take effect. Then try doing accessing your application in a new private browser window using the public URL.
 
