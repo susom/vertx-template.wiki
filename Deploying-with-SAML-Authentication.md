@@ -72,5 +72,5 @@ Copy the contents of that file and put it into the UIT self-service tool:
 https://spdb.stanford.edu/spconfigs/new
 ```
 
-Go get a cup of coffee. It can take a while for this to take effect. Then try doing accessing your application in a new private browser window using the public URL.
+Go get a cup of coffee. It can take a while for this to take effect. Then try accessing your application in a new private browser window using the public URL.
 
