@@ -28,7 +28,7 @@ Either drag the my-app directory to IntelliJ or go to `File / Open...` and selec
 
 Choose the `Main` run configuration (or navigate to class Main.java) and run it. You should see a link in the console, which will open the app in your browser.
 
-## Sync your Repository
+## Sync your repository
 
 If you want to pull the latest changes from the vertx-template repository, you can set up your local git clone so it knows about the template.
 
