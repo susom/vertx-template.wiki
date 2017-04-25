@@ -1,5 +1,3 @@
-# Setting up SAML authentication for the vertx-template
-
 Create your conf and logs docker volumes if you haven't already.
 
 ```
