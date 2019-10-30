@@ -74,4 +74,4 @@ https://spdb.stanford.edu/spconfigs/new
 
 Go get a cup of coffee. It can take a while for this to take effect. Then try accessing your application in a new private browser window using the public URL.
 
-And if you are using workgroups, open a ticket with UIT https://stanford.service-now.com/it_services?id=sc_cat_item&sys_id=21cfc2684fdf6e0054c23f828110c77e with request 'Please release workgroup attributes under the stem “med-research-it:*” for the SP registered in SPDB as EntityId [ your ID here e.g. https://mhealth-dev.stanford.edu ]. I am an owner for that stem.'
+And if you are using workgroups, open a ticket with UIT https://stanford.service-now.com/it_services?id=sc_cat_item&sys_id=21cfc2684fdf6e0054c23f828110c77e with request 'Please release workgroup <name of your workgroup> attributes under the stem “med-research-it:*” for the SP registered in SPDB as EntityId [ your ID here e.g. https://mhealth-dev.stanford.edu ]. I am an owner for that workgroup and stem.'
